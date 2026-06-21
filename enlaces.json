@@ -1,0 +1,42 @@
+[
+  {
+    "ZODI": "ZODI Capital",
+    "ADI": "ADI Valencia",
+    "UPDI": "UPDI Catedral",
+    "UCDI": "UCDI El Silencio",
+    "ENLACE_NOMBRE": "José Pérez",
+    "ENLACE_TELEFONO": "0412-1234567"
+  },
+  {
+    "ZODI": "ZODI Capital",
+    "ADI": "ADI Valencia",
+    "UPDI": "UPDI Catedral",
+    "UCDI": "UCDI La Hoyada",
+    "ENLACE_NOMBRE": "María González",
+    "ENLACE_TELEFONO": "0416-7654321"
+  },
+  {
+    "ZODI": "ZODI La Guaira",
+    "ADI": "ADI Puerto",
+    "UPDI": "UPDI Caraballeda",
+    "UCDI": "UCDI Playa Grande",
+    "ENLACE_NOMBRE": "Luis Rodríguez",
+    "ENLACE_TELEFONO": "0414-9988776"
+  },
+  {
+    "ZODI": "ZODI Miranda",
+    "ADI": "ADI Petare",
+    "UPDI": "UPDI Santa Lucia",
+    "UCDI": "UCDI La Urbina",
+    "ENLACE_NOMBRE": "Ana Martínez",
+    "ENLACE_TELEFONO": "0424-5544332"
+  },
+  {
+    "ZODI": "ZODI Capital",
+    "ADI": "ADI El Valle",
+    "UPDI": "UPDI San José",
+    "UCDI": "UCDI Los Jardines",
+    "ENLACE_NOMBRE": "Carlos Sánchez",
+    "ENLACE_TELEFONO": "0412-9876543"
+  }
+]

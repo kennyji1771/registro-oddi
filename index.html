@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registro de Integrantes ODDI – Nexus-ODDI</title>
+    <!-- Librería SheetJS para leer archivos Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">
+    </script>
+    <style>
+        /* ===== ESTILOS GENERALES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            background: #f4f5f6;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .form-container {
+            max-width: 1100px;
+            width: 100%;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+            padding: 30px 35px;
+            border-top: 8px solid #3a6b3a;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .header-left .logo-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e3c1e;
+            line-height: 1.3;
+        }
+        .header-right {
+            text-align: right;
+            font-size: 14px;
+            color: #555;
+        }
+        .header-right strong {
+            color: #1e3c1e;
+        }
+
+        h1 {
+            font-size: 26px;
+            color: #1e3c1e;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .subtitle {
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 25px;
+            border-left: 4px solid #3a6b3a;
+            padding-left: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .form-row .form-group {
+            flex: 1 1 200px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            color: #1e3c1e;
+            margin-bottom: 5px;
+        }
+        label .required {
+            color: #c0392b;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border .3s;
+            background: #fafafa;
+            font-family: inherit;
+        }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #3a6b3a;
+            outline: none;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(58, 107, 58, .15);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e3c1e;
+            background: #eaf3ea;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 10px 0 16px 0;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px 30px;
+            margin-top: 8px;
+        }
+        .checkbox-group label {
+            font-weight: 400;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 25px;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 25px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background .2s, transform .1s;
+        }
+        .btn-primary {
+            background: #1e3c1e;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #2a5a2a;
+        }
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background: #c8c8c8;
+        }
+
+        #responseMessage {
+            margin-top: 20px;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+        }
+        #responseMessage.success {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border-left: 6px solid #28a745;
+        }
+        #responseMessage.error {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 6px solid #dc3545;
+        }
+
+        .auto-filled {
+            background: #eaf3ea !important;
+            border-color: #3a6b3a !important;
+        }
+
+        @media (max-width: 650px) {
+            .form-container {
+                padding: 20px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .header-right {
+                text-align: left;
+                width: 100%;
+            }
+            .form-row {
+                flex-direction: column;
+            }
+            .actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+
+        <!-- ===== ENCABEZADO ===== -->
+        <div class="header">
+            <div class="header-left">
+                <div>
+                    <div style="font-size:22px; font-weight:800; color:#1e3c1e;">ODDI</div>
+                    <div style="font-size:12px; color:#3a6b3a; font-weight:600;">ÓRGANOS DE DIRECCIÓN DE DEFENSA INTEGRAL</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <strong>NEXUS-ODDI</strong><br>
+                <span style="font-size:12px;">Registro de Personal | v4.1</span>
+            </div>
+        </div>
+
+        <h1>Registro de Integrantes ODDI</h1>
+        <div class="subtitle">Complete los campos para registrar un nuevo miembro. Los campos con <span style="color:#c0392b;">*</span> son obligatorios.</div>
+
+        <!-- ===== FORMULARIO ===== -->
+        <form id="registroForm">
+
+            <!-- DATOS PERSONALES -->
+            <div class="section-title">Datos Personales</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nombres">Nombres <span class="required">*</span></label>
+                    <input type="text" id="nombres" name="nombres" placeholder="Ej. José Antonio" required>
+                </div>
+                <div class="form-group">
+                    <label for="apellidos">Apellidos <span class="required">*</span></label>
+                    <input type="text" id="apellidos" name="apellidos" placeholder="Ej. Pérez González" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cedula">Cédula de Identidad <span class="required">*</span></label>
+                    <input type="text" id="cedula" name="cedula" placeholder="12345678" inputmode="numeric" required>
+                    <div class="help-text">Solo números, sin letras, puntos ni guiones.</div>
+                </div>
+                <div class="form-group">
+                    <label for="fnacimiento">Fecha de Nacimiento</label>
+                    <input type="date" id="fnacimiento" name="fnacimiento">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="telefono">Teléfono de contacto <span class="required">*</span></label>
+                    <input type="tel" id="telefono" name="telefono" placeholder="0412-1234567 o 58412..." required>
+                    <div class="help-text">Se normalizará automáticamente al formato +58 (ej. +584121234567).</div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Correo Electrónico <span class="required">*</span></label>
+                    <input type="email" id="email" name="email" placeholder="ejemplo@dominio.com" required>
+                </div>
+            </div>
+
+            <!-- UBICACIÓN TERRITORIAL -->
+            <div class="section-title">Ubicación Territorial</div>
+            <p style="font-size:14px; color:#555; margin-bottom:12px;">Seleccione su ubicación en cascada: ZODI → ADI → UPDI → UCDI</p>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="zodiSelect">ZODI (Estado) <span class="required">*</span></label>
+                    <select id="zodiSelect" name="zodi" required>
+                        <option value="">Seleccione...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="adiSelect">ADI (Municipio) <span class="required">*</span></label>
+                    <select id="adiSelect" name="adi" required disabled>
+                        <option value="">Primero seleccione una ZODI</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="updiSelect">UPDI (Parroquia) <span class="required">*</span></label>
+                    <select id="updiSelect" name="updi" required disabled>
+                        <option value="">Primero seleccione una ADI</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ucdiSelect">UCDI (Comuna) <span class="required">*</span></label>
+                    <select id="ucdiSelect" name="ucdi" required disabled>
+                        <option value="">Primero seleccione una UPDI</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ENLACE COMUNAL (se autocompleta al seleccionar UCDI) -->
+            <div class="form-row" style="margin-top:10px;">
+                <div class="form-group">
+                    <label for="enlaceNombre">Enlace Comunal (Nombre y Apellido)</label>
+                    <input type="text" id="enlaceNombre" name="enlace_nombre" placeholder="Se autocompleta al seleccionar la comuna">
+                    <div class="help-text">Contacto de referencia en la sala de autogobierno.</div>
+                </div>
+                <div class="form-group">
+                    <label for="enlaceTelefono">Teléfono del Enlace Comunal</label>
+                    <input type="tel" id="enlaceTelefono" name="enlace_telefono" placeholder="Se autocompleta al seleccionar la comuna">
+                </div>
+            </div>
+
+            <!-- DATOS DE PERTENENCIA ODDI -->
+            <div class="section-title">Datos de Pertenencia ODDI</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="comiteSelect">Comité <span class="required">*</span></label>
+                    <select id="comiteSelect" name="comite" required>
+                        <option value="">Seleccione...</option>
+                        <option value="C1">C1 – Patriótico Bolivariano</option>
+                        <option value="C2">C2 – Económico, Productivo y de Servicios</option>
+                        <option value="C3">C3 – Social Popular</option>
+                        <option value="C4">C4 – Orden Interno</option>
+                        <option value="C5">C5 – Movilización y Requisición</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="subcomiteSelect">Subcomité / Función <span class="required">*</span></label>
+                    <select id="subcomiteSelect" name="subcomite" required>
+                        <option value="">Primero seleccione un comité</option>
+                    </select>
+                    <div class="help-text">Define su área de trabajo dentro del comité.</div>
+                </div>
+            </div>
+
+            <!-- FORMACIÓN -->
+            <div class="section-title">Formación de Integrante ODDI</div>
+            <p style="font-size:14px; color:#555; margin-bottom:8px;">Seleccione los cursos a los que aspira o está cursando:</p>
+            <div class="checkbox-group" id="formacionCheckboxes">
+                <label><input type="checkbox" name="formacion" value="Curso de Estado Mayor"> Estado Mayor</label>
+                <label><input type="checkbox" name="formacion" value="Curso de Dirección y Defensa Integral"> Dirección y Defensa Integral</label>
+                <label><input type="checkbox" name="formacion" value="Curso de Funcionamiento ODDI"> Funcionamiento ODDI</label>
+                <label><input type="checkbox" name="formacion" value="Curso de Sala Situacional ODDI"> Sala Situacional ODDI</label>
+            </div>
+            <div class="form-group" style="margin-top:10px;">
+                <label for="formacion_consideraciones">Consideraciones sobre su formación</label>
+                <textarea id="formacion_consideraciones" name="formacion_consideraciones" placeholder="Comentarios adicionales..."></textarea>
+            </div>
+
+            <!-- CERTIFICACIÓN -->
+            <div class="section-title">Certificado de Integrante ODDI</div>
+            <p style="font-size:14px; color:#555; margin-bottom:8px;">Seleccione los cursos que ya ha aprobado:</p>
+            <div class="checkbox-group" id="certificacionCheckboxes">
+                <label><input type="checkbox" name="certificacion" value="Curso de Estado Mayor"> Estado Mayor</label>
+                <label><input type="checkbox" name="certificacion" value="Curso de Dirección y Defensa Integral"> Dirección y Defensa Integral</label>
+                <label><input type="checkbox" name="certificacion" value="Curso de Funcionamiento ODDI"> Funcionamiento ODDI</label>
+                <label><input type="checkbox" name="certificacion" value="Curso de Sala Situacional ODDI"> Sala Situacional ODDI</label>
+            </div>
+            <div class="form-group" style="margin-top:10px;">
+                <label for="certificacion_consideraciones">Consideraciones sobre su certificación</label>
+                <textarea id="certificacion_consideraciones" name="certificacion_consideraciones" placeholder="Comentarios adicionales..."></textarea>
+            </div>
+
+            <!-- BOTONES -->
+            <div class="actions">
+                <button type="reset" class="btn btn-secondary">Limpiar</button>
+                <button type="submit" class="btn btn-primary">Registrar Integrante</button>
+            </div>
+        </form>
+
+        <!-- MENSAJE DE RESPUESTA -->
+        <div id="responseMessage"></div>
+    </div>
+
+    <script>
+        // ================================================================
+        // CONFIGURACIÓN
+        // ================================================================
+        const EXCEL_FILE = 'ODDI - REG.xlsx';
+        const SCRIPT_URL =
+            'https://script.google.com/macros/s/AKfycbz-Bcc4zameH86M3l80-RuGiBZPigNLq7FPGfFcLU1ziIiFtQVmbtveSTAP5szR-s8N/exec';
+
+        const subcomitesMap = {
+            'C1': ['Comunicación y Formación', 'Bienestar y Apoyo', 'Enlace Comunitario', 'Educación Popular'],
+            'C2': ['Gestión de Mano de Obra', 'Reclutamiento y Reemplazos', 'Alimentación y Finanzas',
+                'Seguridad y Salud Laboral'
+            ],
+            'C3': ['Atención a Damnificados', 'Derechos y Cultura', 'Misiones Sociales', 'Rehabilitación Comunitaria'],
+            'C4': ['Orden y Convivencia', 'Seguridad Ciudadana', 'Custodia Temporal', 'Gestión de Riesgos',
+                'Adaptación al Terreno'
+            ],
+            'C5': ['Registro de Personal', 'Movilización de Personal', 'Requisición de Recursos',
+                'Planeamiento Estratégico'
+            ]
+        };
+
+        // ================================================================
+        // VARIABLE GLOBAL
+        // ================================================================
+        let geoData = [];
+
+        // ================================================================
+        // CARGA DEL EXCEL
+        // ================================================================
+        async function loadExcelData() {
+            try {
+                const response = await fetch(EXCEL_FILE);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const buffer = await response.arrayBuffer();
+                const workbook = XLSX.read(buffer, { type: 'array' });
+                const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                geoData = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+                console.log(`✅ Cargados ${geoData.length} registros.`);
+                populateSelect('zodiSelect', geoData, 'ZODI');
+            } catch (error) {
+                console.error('❌ Error al cargar el Excel:', error);
+                alert('⚠️ No se pudo cargar el archivo "ODDI - REG.xlsx". Verifica que esté en la misma carpeta.');
+            }
+        }
+
+        // ================================================================
+        // FUNCIONES AUXILIARES
+        // ================================================================
+        function populateSelect(selectId, data, column, filter = null) {
+            const select = document.getElementById(selectId);
+            const values = data
+                .filter(row => filter ? row[filter.field] === filter.value : true)
+                .map(row => row[column])
+                .filter(v => v && v.trim() !== '')
+                .filter((v, i, arr) => arr.indexOf(v) === i)
+                .sort();
+
+            select.innerHTML = '<option value="">Seleccione...</option>';
+            values.forEach(val => {
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = val;
+                select.appendChild(opt);
+            });
+            select.disabled = false;
+        }
+
+        function filterData(conditions) {
+            return geoData.filter(row => {
+                for (let key in conditions) {
+                    if (row[key] !== conditions[key]) return false;
+                }
+                return true;
+            });
+        }
+
+        function findEnlace(conditions) {
+            return geoData.find(row => {
+                for (let key in conditions) {
+                    if (row[key] !== conditions[key]) return false;
+                }
+                return true;
+            }) || null;
+        }
+
+        // ================================================================
+        // EVENTOS EN CASCADA
+        // ================================================================
+        document.getElementById('zodiSelect').addEventListener('change', function() {
+            const zodi = this.value;
+            const adiSelect = document.getElementById('adiSelect');
+            const updiSelect = document.getElementById('updiSelect');
+            const ucdiSelect = document.getElementById('ucdiSelect');
+
+            updiSelect.innerHTML = '<option value="">Primero seleccione una ADI</option>';
+            updiSelect.disabled = true;
+            ucdiSelect.innerHTML = '<option value="">Primero seleccione una UPDI</option>';
+            ucdiSelect.disabled = true;
+
+            if (!zodi) {
+                adiSelect.innerHTML = '<option value="">Primero seleccione una ZODI</option>';
+                adiSelect.disabled = true;
+                return;
+            }
+            const filtered = filterData({ ZODI: zodi });
+            populateSelect('adiSelect', filtered, 'ADI');
+            // Limpiar enlace comunal
+            document.getElementById('enlaceNombre').value = '';
+            document.getElementById('enlaceTelefono').value = '';
+        });
+
+        document.getElementById('adiSelect').addEventListener('change', function() {
+            const adi = this.value;
+            const zodi = document.getElementById('zodiSelect').value;
+            const updiSelect = document.getElementById('updiSelect');
+            const ucdiSelect = document.getElementById('ucdiSelect');
+
+            ucdiSelect.innerHTML = '<option value="">Primero seleccione una UPDI</option>';
+            ucdiSelect.disabled = true;
+
+            if (!adi || !zodi) {
+                updiSelect.innerHTML = '<option value="">Primero seleccione una ADI</option>';
+                updiSelect.disabled = true;
+                return;
+            }
+            const filtered = filterData({ ZODI: zodi, ADI: adi });
+            populateSelect('updiSelect', filtered, 'UPDI');
+            document.getElementById('enlaceNombre').value = '';
+            document.getElementById('enlaceTelefono').value = '';
+        });
+
+        document.getElementById('updiSelect').addEventListener('change', function() {
+            const updi = this.value;
+            const zodi = document.getElementById('zodiSelect').value;
+            const adi = document.getElementById('adiSelect').value;
+            const ucdiSelect = document.getElementById('ucdiSelect');
+
+            if (!updi || !adi || !zodi) {
+                ucdiSelect.innerHTML = '<option value="">Primero seleccione una UPDI</option>';
+                ucdiSelect.disabled = true;
+                return;
+            }
+            const filtered = filterData({ ZODI: zodi, ADI: adi, UPDI: updi });
+            populateSelect('ucdiSelect', filtered, 'UCDI');
+            document.getElementById('enlaceNombre').value = '';
+            document.getElementById('enlaceTelefono').value = '';
+        });
+
+        document.getElementById('ucdiSelect').addEventListener('change', function() {
+            const ucdi = this.value;
+            const zodi = document.getElementById('zodiSelect').value;
+            const adi = document.getElementById('adiSelect').value;
+            const updi = document.getElementById('updiSelect').value;
+
+            if (!ucdi || !updi || !adi || !zodi) {
+                document.getElementById('enlaceNombre').value = '';
+                document.getElementById('enlaceTelefono').value = '';
+                return;
+            }
+
+            const enlace = findEnlace({ ZODI: zodi, ADI: adi, UPDI: updi, UCDI: ucdi });
+
+            if (enlace) {
+                document.getElementById('enlaceNombre').value = enlace['ENLACE-NOMBRE Y APELLIDO'] || '';
+                document.getElementById('enlaceTelefono').value = enlace['ENLACE-TELEFONO'] || '';
+                // Añadir clase para resaltar autocompletado
+                document.getElementById('enlaceNombre').classList.add('auto-filled');
+                document.getElementById('enlaceTelefono').classList.add('auto-filled');
+            } else {
+                document.getElementById('enlaceNombre').value = '';
+                document.getElementById('enlaceTelefono').value = '';
+                document.getElementById('enlaceNombre').classList.remove('auto-filled');
+                document.getElementById('enlaceTelefono').classList.remove('auto-filled');
+                const msg = document.getElementById('responseMessage');
+                msg.textContent = '⚠️ No hay enlace registrado para esta ubicación. Deje los campos en blanco o ingréselos manualmente.';
+                msg.className = 'error';
+                msg.style.display = 'block';
+                setTimeout(() => { msg.style.display = 'none'; }, 4000);
+            }
+        });
+
+        // ================================================================
+        // COMITÉ → SUBCOMITÉ
+        // ================================================================
+        document.getElementById('comiteSelect').addEventListener('change', function() {
+            const comite = this.value;
+            const subSelect = document.getElementById('subcomiteSelect');
+            if (!comite || !subcomitesMap[comite]) {
+                subSelect.innerHTML = '<option value="">Primero seleccione un comité</option>';
+                return;
+            }
+            subSelect.innerHTML = '<option value="">Seleccione...</option>';
+            subcomitesMap[comite].forEach(nombre => {
+                const opt = document.createElement('option');
+                opt.value = nombre;
+                opt.textContent = nombre;
+                subSelect.appendChild(opt);
+            });
+        });
+
+        // ================================================================
+        // ENVÍO DEL FORMULARIO (CON NUEVAS VALIDACIONES)
+        // ================================================================
+        document.getElementById('registroForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const form = e.target;
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => { data[key] = value; });
+
+            // ===== VALIDAR CAMPOS OBLIGATORIOS =====
+            const required = ['nombres', 'apellidos', 'cedula', 'telefono', 'email', 'zodi', 'adi', 'updi', 'ucdi',
+                'comite', 'subcomite'
+            ];
+            for (let field of required) {
+                if (!data[field] || data[field].trim() === '') {
+                    mostrarMensaje(`El campo "${field}" es obligatorio.`, 'error');
+                    return;
+                }
+            }
+
+            // ===== VALIDAR Y LIMPIAR CÉDULA (solo números) =====
+            const cedulaRaw = data.cedula.trim();
+            const cedulaLimpia = cedulaRaw.replace(/[^0-9]/g, '');
+            if (!cedulaLimpia || cedulaLimpia.length < 6) {
+                mostrarMensaje('❌ La cédula debe contener solo números (mínimo 6 dígitos). Ejemplo: 12345678', 'error');
+                return;
+            }
+            data.cedula = cedulaLimpia;
+
+            // ===== NORMALIZAR TELÉFONO (formato +58XXXXXXXXX) =====
+            let telefonoRaw = data.telefono.trim();
+            // Eliminar caracteres no numéricos (excepto el +)
+            let telefonoLimpio = telefonoRaw.replace(/[^0-9+]/g, '');
+            // Si comienza con 0, reemplazar por +58
+            if (telefonoLimpio.startsWith('0')) {
+                telefonoLimpio = '+58' + telefonoLimpio.substring(1);
+            }
+            // Si no comienza con + y no tiene código de país, asumir +58
+            else if (!telefonoLimpio.startsWith('+')) {
+                if (telefonoLimpio.startsWith('58')) {
+                    telefonoLimpio = '+' + telefonoLimpio;
+                } else {
+                    telefonoLimpio = '+58' + telefonoLimpio;
+                }
+            }
+            // Eliminar cualquier otro carácter no numérico o el símbolo + (excepto el primero)
+            telefonoLimpio = telefonoLimpio.replace(/[^0-9+]/g, '');
+            if (telefonoLimpio.length < 10) {
+                mostrarMensaje('❌ Número de teléfono no válido. Debe tener al menos 10 dígitos después del código de país.',
+                    'error');
+                return;
+            }
+            data.telefono = telefonoLimpio;
+            // Actualizar el campo visible con el formato normalizado
+            document.getElementById('telefono').value = telefonoLimpio;
+
+            // ===== VALIDAR EMAIL =====
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(data.email)) {
+                mostrarMensaje('❌ Formato de correo electrónico no válido.', 'error');
+                return;
+            }
+
+            // ===== PROCESAR CHECKBOXES =====
+            const formacionChecks = document.querySelectorAll('input[name="formacion"]:checked');
+            data.formacion_cursos = Array.from(formacionChecks).map(cb => cb.value).join(', ') || 'Ninguno';
+            data.formacion_consideraciones = data.formacion_consideraciones || '';
+
+            const certificacionChecks = document.querySelectorAll('input[name="certificacion"]:checked');
+            data.certificacion_cursos = Array.from(certificacionChecks).map(cb => cb.value).join(', ') || 'Ninguno';
+            data.certificacion_consideraciones = data.certificacion_consideraciones || '';
+
+            // ===== ARMAR PAYLOAD FINAL =====
+            const payload = {
+                nombres: data.nombres,
+                apellidos: data.apellidos,
+                cedula: data.cedula,
+                fnacimiento: data.fnacimiento || '',
+                telefono: data.telefono,
+                email: data.email,
+                zodi: data.zodi,
+                adi: data.adi,
+                updi: data.updi,
+                ucdi: data.ucdi,
+                enlace_nombre: data.enlace_nombre || '',
+                enlace_telefono: data.enlace_telefono || '',
+                comite: data.comite,
+                subcomite: data.subcomite,
+                formacion_cursos: data.formacion_cursos,
+                formacion_consideraciones: data.formacion_consideraciones,
+                certificacion_cursos: data.certificacion_cursos,
+                certificacion_consideraciones: data.certificacion_consideraciones
+            };
+
+            // ===== ENVÍO AL GOOGLE APPS SCRIPT =====
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                mostrarMensaje('✅ Registro enviado correctamente. El integrante será verificado.', 'success');
+                form.reset();
+                // Resetear desplegables y checkboxes
+                document.getElementById('zodiSelect').innerHTML = '<option value="">Seleccione...</option>';
+                document.getElementById('adiSelect').innerHTML = '<option value="">Primero seleccione una ZODI</option>';
+                document.getElementById('adiSelect').disabled = true;
+                document.getElementById('updiSelect').innerHTML = '<option value="">Primero seleccione una ADI</option>';
+                document.getElementById('updiSelect').disabled = true;
+                document.getElementById('ucdiSelect').innerHTML = '<option value="">Primero seleccione una UPDI</option>';
+                document.getElementById('ucdiSelect').disabled = true;
+                document.getElementById('subcomiteSelect').innerHTML =
+                    '<option value="">Primero seleccione un comité</option>';
+                document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+                document.querySelectorAll('.auto-filled').forEach(el => el.classList.remove('auto-filled'));
+                // Recargar ZODI
+                populateSelect('zodiSelect', geoData, 'ZODI');
+
+            } catch (error) {
+                console.error('Error en el envío:', error);
+                mostrarMensaje('❌ Ocurrió un error al enviar los datos. Intente de nuevo.', 'error');
+            }
+        });
+
+        // ================================================================
+        // FUNCIÓN PARA MOSTRAR MENSAJES
+        // ================================================================
+        function mostrarMensaje(texto, tipo) {
+            const msgDiv = document.getElementById('responseMessage');
+            msgDiv.textContent = texto;
+            msgDiv.className = tipo;
+            msgDiv.style.display = 'block';
+            clearTimeout(window.msgTimeout);
+            window.msgTimeout = setTimeout(() => { msgDiv.style.display = 'none'; }, 8000);
+        }
+
+        // ================================================================
+        // INICIALIZACIÓN
+        // ================================================================
+        document.addEventListener('DOMContentLoaded', loadExcelData);
+    </script>
+</body>
+</html>
